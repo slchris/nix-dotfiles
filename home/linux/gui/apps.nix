@@ -5,26 +5,38 @@
   nurPkgs,
   ...
 }:
+let
+  cfg = config.dotfiles.packages;
+  # 与 home/base/packages.nix 使用同一份 exclude：按 lib.getName 剔除个别包，
+  # 这样轻量机器（sairin）可以在不开 gui 组之外，也能从重应用清单里单独去掉某个。
+  keep = lib.filter (p: !(lib.elem (lib.getName p) cfg.exclude));
+  # 音频播放器：开了 gui 组用 Strawberry，否则交给轻量块里的 mpv。
+  audioPlayer =
+    if cfg.gui.enable then "org.strawberrymusicplayer.strawberry.desktop" else "mpv.desktop";
+in
 {
   options.dotfiles.packages.gui.enable = lib.mkEnableOption "图形界面的应用程序（办公、数据库、API 调试、本地大模型等）";
 
   config = lib.mkMerge [
-    (lib.mkIf config.dotfiles.packages.gui.enable {
-      home.packages = with pkgs; [
-        android-tools
-        calibre
-        evince
-        keepassxc
-        libreoffice
-        telegram-desktop
-        nurPkgs.claude-desktop
-        dbeaver-bin
-        freerdp
-        lmstudio
-        obsidian
-        postman
-        strawberry
-      ];
+    (lib.mkIf cfg.gui.enable {
+      home.packages = keep (
+        with pkgs;
+        [
+          android-tools
+          calibre
+          evince
+          keepassxc
+          libreoffice
+          telegram-desktop
+          nurPkgs.claude-desktop
+          dbeaver-bin
+          freerdp
+          lmstudio
+          obsidian
+          postman
+          strawberry
+        ]
+      );
       programs.obs-studio.enable = true;
       programs.thunderbird = {
         enable = true;
@@ -78,10 +90,13 @@
           "text/html" = "google-chrome.desktop";
           "x-scheme-handler/http" = "google-chrome.desktop";
           "x-scheme-handler/https" = "google-chrome.desktop";
-          "application/pdf" = "org.gnome.Evince.desktop";
-          "audio/flac" = "org.strawberrymusicplayer.strawberry.desktop";
-          "audio/mpeg" = "org.strawberrymusicplayer.strawberry.desktop";
-          "audio/ogg" = "org.strawberrymusicplayer.strawberry.desktop";
+          # PDF 用 zathura（轻量块里一定装了）；只有开了 gui 组时才用 Evince。
+          "application/pdf" =
+            if cfg.gui.enable then "org.gnome.Evince.desktop" else "org.pwmt.zathura.desktop";
+          # 音频默认 Strawberry（gui 组）；没开就交给 mpv。
+          "audio/flac" = audioPlayer;
+          "audio/mpeg" = audioPlayer;
+          "audio/ogg" = audioPlayer;
           "image/png" = "feh.desktop";
           "image/jpeg" = "feh.desktop";
           "video/mp4" = "mpv.desktop";

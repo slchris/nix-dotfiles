@@ -29,11 +29,10 @@
   };
 
   dotfiles.packages = {
+    # 2015 款 Core M + 8GB、无风扇、蓝牙无固件、内放无声的 12 寸本子，只当轻量 SSH
+    # 终端与编辑器用。只开命令行工具；dev/cloud/kubernetes/ai 全关（codeql、consul、
+    # nomad、kubectl、claude-code 等都不装），gui 组也关掉，桌面只留 apps.nix 里
+    # 无条件那部分（feh/mpv/pavucontrol/copyq/zathura 等轻量件）。
     cli.enable = true;
-    dev.enable = true;
-    cloud.enable = true;
-    kubernetes.enable = true;
-    ai.enable = true;
-    gui.enable = true;
   };
 }
