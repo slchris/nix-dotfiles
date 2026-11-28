@@ -85,6 +85,13 @@
         "aarch64-darwin"
       ] (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
+      checks.aarch64-darwin.opencode-config-merge = import ./home/base/opencode-config-test.nix {
+        pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+      };
+      checks.x86_64-linux.opencode-config-merge = import ./home/base/opencode-config-test.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
+
       # 给 NixOS 或 nix-darwin 里的 home-manager 使用，引用一台主机和一个用户：
       #   home-manager.users.chris.imports = [ nix-dotfiles.homeModules.taiki nix-dotfiles.homeModules.chris ];
       homeModules =

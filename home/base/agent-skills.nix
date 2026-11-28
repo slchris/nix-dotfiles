@@ -71,7 +71,10 @@ let
     ++ map (p: {
       name = lib.last (lib.splitString "/" p);
       path = agentSkillSources.mattpocock + "/skills/${p}";
-    }) mattpocockPicks;
+    }) mattpocockPicks
+    # 自己写的 skill，放在本仓库的 home/base/skills/<名字>/。跟上面几个来源一样平铺到
+    # 两个 root，好处是改完 switch 一次就生效，不用像上游那样等发版。
+    ++ discover ./skills;
 
   names = map (s: s.name) picked;
   dupes = lib.subtractLists (lib.unique names) names;

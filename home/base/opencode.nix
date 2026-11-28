@@ -96,48 +96,6 @@ let
       ];
     };
 
-    # Codex 桌面版的 computer use（cua_repl MCP 服务），让 opencode 也能操作桌面应用。
-    # command/args/env 来自 ~/.codex/plugins/cache/openai-bundled/unified-computer-use/<版本>/.mcp.json；
-    # Codex 升级后版本号会变，BROWSER_USE_CODEX_APP_VERSION 要跟着更新。
-    # opencode 1.18.21 的 MCP 客户端不支持 elicitation（issue #23066），而 Codex 的授权
-    # 弹窗（"Allow Computer Use to use ...?"）走 elicitation/create，直接注册会被卡死。
-    # 因此先经过同目录的 codex-cu-proxy.py：它代 opencode 声明 elicitation，收到授权请求时
-    # 弹 macOS 对话框（拒绝 / 允许一次 / 始终允许）；"始终允许"按 App 记在
-    # ~/.local/state/codex-cu-proxy/approvals.json，所有决定写入同目录 approvals.log。
-    # 想完全静默放行（不再确认），把 CODEX_CU_PROXY_AUTO_APPROVE 改成 "1"。
-    # 等 opencode v2 支持 elicitation 后可以直接去掉代理，command 换回 node + cua-repl.mjs。
-    mcp.codex-cu = {
-      type = "local";
-      enabled = true;
-      # 授权对话框最长等 300s，把 MCP 调用超时放宽到 10 分钟。
-      timeout = 600000;
-      command = [
-        "${pkgs.python3}/bin/python3"
-        "${./codex-cu-proxy.py}"
-        "/Applications/Codex.app/Contents/Resources/cua_node/bin/node"
-        "/Applications/Codex.app/Contents/Resources/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs"
-      ];
-      environment = {
-        CODEX_CU_PROXY_AUTO_APPROVE = "0";
-        NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000";
-        NODE_REPL_NODE_MODULE_DIRS = "/Applications/Codex.app/Contents/Resources/cua_node/lib/node_modules";
-        NODE_REPL_NODE_PATH = "/Applications/Codex.app/Contents/Resources/cua_node/bin/node";
-        NODE_REPL_TRUSTED_CODE_PATHS = "${config.home.homeDirectory}/.codex:/Applications/Codex.app/Contents/Resources/cua_node/lib/node_modules";
-        CODEX_HOME = "${config.home.homeDirectory}/.codex";
-        BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps";
-        BROWSER_USE_TINYSKY_ENABLED = "1";
-        NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = "Control the in-app browser in conjunction with the Browser Plugin.";
-        NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = "Control the Chrome browser in conjunction with the Chrome Plugin. Prefer this method of controlling Chrome over alternatives (such as Computer Use) unless the user explicitly mentions an alternative.";
-        NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = "Control desktop apps on macOS through Computer Use.";
-        BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod";
-        BROWSER_USE_CODEX_APP_VERSION = "26.930.31730";
-        NODE_REPL_TRUSTED_SERVICES = "{\"browser\":\"@oai/browser-desktop/service\",\"sky\":\"@oai/sky/service\"}";
-        SKY_CUA_SERVICE_PATH = "${config.home.homeDirectory}/.codex/computer-use/Codex Computer Use.app";
-        CODEX_CLI_PATH = "/Applications/Codex.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex";
-        CUA_REPL_NODE_REPL_PATH = "/Applications/Codex.app/Contents/Resources/cua_node/bin/node_repl";
-        CUA_REPL_ENABLED_SURFACES = "browser,computer";
-      };
-    };
   };
 in
 {
@@ -146,8 +104,8 @@ in
     #
     # 不能直接用 home.file 软链到 /nix/store：magpie 要改写这个文件来切模型
     # （`magpie opencode myclaw/claude-opus-5.5`），软链是只读的，会报
-    # "permission denied"。所以改成激活时合并：声明式设置（权限、MCP）以这里为准，
-    # magpie 写入的 model/provider 原样保留。
+    # "permission denied"。所以改成激活时合并：这里提供默认值，已有配置优先，
+    # 保留 magpie 写入的 model/provider；单独清理已经退役的 codex-cu。
     home.activation.opencodeConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       cfg="$HOME/.config/opencode/opencode.jsonc"
       base=${pkgs.writeText "opencode-base.jsonc" (builtins.toJSON settings)}
@@ -158,7 +116,7 @@ in
         run install -m644 "$base" "$cfg"
       else
         tmp="$cfg.tmp.$$"
-        if ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$base" "$cfg" > "$tmp"; then
+        if ${pkgs.jq}/bin/jq -s -f ${./opencode-config-merge.jq} "$base" "$cfg" > "$tmp"; then
           run mv "$tmp" "$cfg"
         else
           run rm -f "$tmp"

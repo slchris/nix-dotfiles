@@ -79,7 +79,17 @@ atuin sync
 
 ## CI
 
-每次推送执行 `.github/workflows/check.yml`：用 gitleaks 扫描全部提交、`nix fmt -- --ci` 检查格式、求值所有 homeConfigurations。提交前在本机执行 `nix fmt`。
+每次推送执行 `.github/workflows/check.yml`：用 gitleaks 扫描全部提交、`nix fmt -- --ci` 检查格式、测试 OpenCode 配置迁移、求值所有 homeConfigurations。提交前在本机执行 `nix fmt`。
+
+### 移除旧 codex-cu
+
+`home/base/opencode.nix` 不再注册 `codex-cu`，原来的 `codex-cu-proxy.py` 已删除。激活时使用 `opencode-config-merge.jq` 合并配置，并显式删除 `.mcp["codex-cu"]`，避免旧 JSONC 条目残留；已有的模型、provider、权限和其他 MCP 设置仍优先保留。Codex 应用和 `~/.local/state/codex-cu-proxy` 中的历史记录不在清理范围内。
+
+配置变更后退出并重新启动 OpenCode，运行中的会话不会热重载 MCP。迁移测试验证旧条目清理、其他设置保留、重复合并和错误输入：
+
+```sh
+nix build --no-link path:.#checks.aarch64-darwin.opencode-config-merge
+```
 
 ## 备注
 

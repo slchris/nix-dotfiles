@@ -30,6 +30,9 @@ jobs:
       - name: Format
         run: nix fmt -- --ci
 
+      - name: OpenCode configuration migration
+        run: nix build --no-link .#checks.x86_64-linux.opencode-config-merge
+
       # 与 Mac 上一样只求值不构建，并禁止 import from derivation。
       - name: Evaluate home configurations
         run: |
