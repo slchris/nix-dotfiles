@@ -7,6 +7,13 @@
   # gpg 仍用机器上现有的 ~/.gnupg：插卡签名一直正常，暂不接管配置文件。
   programs.gpg.enable = lib.mkForce false;
 
+  # 本机的 socks5 代理（Surge 的 6153）。只有这台机器常开 Surge，enki 上没有这个端口，
+  # 所以代理设置留在主机层，不放 home/darwin 的公共模块。
+  programs.git.settings = {
+    http.proxy = "socks5://127.0.0.1:6153";
+    https.proxy = "socks5://127.0.0.1:6153";
+  };
+
   dotfiles.packages = {
     cli.enable = true;
     dev.enable = true;
