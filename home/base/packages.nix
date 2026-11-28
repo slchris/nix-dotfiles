@@ -18,7 +18,7 @@ in
     dev.enable = lib.mkEnableOption "开发工具";
     cloud.enable = lib.mkEnableOption "云平台与基础设施工具";
     kubernetes.enable = lib.mkEnableOption "Kubernetes 与容器工具";
-    ai.enable = lib.mkEnableOption "AI 编程工具（Claude Code、Codex、opencode）";
+    ai.enable = lib.mkEnableOption "AI 编程工具（Claude Code、opencode）";
     exclude = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -180,7 +180,6 @@ in
       home.packages = keep (
         (with unstablePkgs; [
           claude-code
-          codex
         ])
         # opencode 从固定的提交取，见 flake.nix 里 nixpkgs-opencode 的说明。
         ++ [ opencodePkg ]

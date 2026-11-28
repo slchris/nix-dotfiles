@@ -21,7 +21,7 @@
 }:
 let
   cfg = config.dotfiles.packages;
-  # 与 home/base/dsh.nix、homelab 的 agent-gateway.nix 是同一把 key。
+  # 与 homelab 的 agent-gateway.nix 是同一把 key。
   apiKeySecret = config.sops.secrets."deepseek-api-key" or null;
   keyFiles = lib.optional (apiKeySecret != null) apiKeySecret.path ++ [
     "/run/secrets/deepseek-api-key"

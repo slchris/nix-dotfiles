@@ -28,13 +28,6 @@
     # oh-my-pi（omp）：另一个 coding agent，上游自带 home-manager 模块（programs.omp）。
     # 它锁自己的 nixpkgs（unstable）和各种构建输入，不 follows，免得被 26.05 拖住构建。
     omp.url = "github:can1357/oh-my-pi";
-    # Grok Build：xAI 的终端 coding agent。官方只发 curl | bash 的自更新二进制，
-    # 这个 flake 把官方二进制按版本与哈希钉住，并关掉自更新（Nix store 只读，
-    # 自更新本来也无处可写）。跟着 nixpkgs，更新上游版本走 nix flake update 这个输入。
-    grok-build-nix = {
-      url = "github:gesop0n/grok-build-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # 各家 coding agent 共用的 skill 仓库。三个都没有 flake.nix，当源码树取来即可。
     # 它们只提供 SKILL.md 目录，由 home/base/agent-skills.nix 软链进 agent 的 skill 路径，
     # 升级走 nix flake update agents-skills-<名字>。
@@ -63,7 +56,6 @@
       sops-nix,
       nur-slchris,
       omp,
-      grok-build-nix,
       agents-skills-cloudflare,
       agents-skills-ponytail,
       agents-skills-mattpocock,
@@ -108,8 +100,6 @@
               _module.args.opencodePkg = (import nixpkgs-opencode { system = hosts.${name}; }).opencode;
               # omp 的包由 home/base/omp.nix 包一层 sops key 注入的 wrapper，这里只取上游包。
               _module.args.ompPkg = omp.packages.${hosts.${name}}.default;
-              # Grok Build，只有 Mac 的 home/darwin/packages.nix 会引用。
-              _module.args.grokBuildPkg = grok-build-nix.packages.${hosts.${name}}.default;
               # agent skill 的源码树，由 home/base/agent-skills.nix 使用。与平台无关，各主机同一份。
               _module.args.agentSkillSources = {
                 cloudflare = agents-skills-cloudflare;

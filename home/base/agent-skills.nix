@@ -1,15 +1,13 @@
 # 各家 coding agent 共用的 skill 集合，全部来自 flake 输入（见 flake.nix 的 agents-skills-*）。
 #
-# 四个 agent 的 skill 搜索路径只有部分重叠（在本机逐个实测过）：
-#   ~/.agents/skills  → Codex、opencode、Grok Build 读；Claude Code 不读
-#   ~/.claude/skills  → Claude Code、opencode、Grok Build 读；Codex 不读
-#   ~/.codex/skills   → 只有 Codex 读（Codex 另外也读 ~/.agents/skills）
-#   ~/.grok/skills    → 只有 Grok Build 读
-# 所以往上面两个 root 各链一份，四个 agent 就都覆盖到了。
-# opencode 与 Grok 会从两个 root 看到同名 skill，两者都按名字去重，不会重复注入（实测）。
+# 两个 agent 的 skill 搜索路径只有部分重叠（在本机逐个实测过）：
+#   ~/.agents/skills  → opencode 读；Claude Code 不读
+#   ~/.claude/skills  → Claude Code、opencode 读
+# 所以往上面两个 root 各链一份，两个 agent 就都覆盖到了。
+# opencode 会从两个 root 看到同名 skill，但按名字去重，不会重复注入（实测）。
 #
 # skill 目录本身指进 /nix/store，这是 home-manager 生成软链的常规做法；
-# 四家都跟随软链读取，已实测。不用 npx skills add 或各家的 /plugin install：
+# 两家都跟随软链读取，已实测。不用 npx skills add 或各家的 /plugin install：
 # 那些写真实目录和各自的状态文件，会跟声明式管理互相覆盖。
 {
   config,
@@ -48,9 +46,9 @@ let
   # 每轮都要进 context 的 <available_skills>），所以只挑日常真的会用的。
   # 刻意跳过两类：
   #   in-progress/  上游自己标注 WIP、改动频繁；
-  #   misc/         多为 Claude Code 专用 hooks 脚手架，对另外三个 agent 无意义。
+  #   misc/         多为 Claude Code 专用 hooks 脚手架，对另外的 agent 无意义。
   # 它上游另有 23 个 skill 带 disable-model-invocation: true（Claude 里等于只能手动 /调用），
-  # 这个 key 另外三家不认，会被当成可自动触发，挑的时候已避开。
+  # 这个 key 另外一家不认，会被当成可自动触发，挑的时候已避开。
   mattpocockPicks = [
     "engineering/research"
     "engineering/tdd"
@@ -99,8 +97,7 @@ in
       }
     ];
 
-    # 平铺成 <root>/<skill 名>/SKILL.md。不用嵌套目录：
-    # Codex 与 opencode 能递归找到，Grok 只认一层（实测）。
+    # 平铺成 <root>/<skill 名>/SKILL.md。不用嵌套目录：opencode 能递归找到。
     #
     # 注意 home.file 遇到已存在的真实目录会报错而不是覆盖。加新 skill 前先看一眼
     # ~/.claude/skills 和 ~/.agents/skills，别和手工装的同名。

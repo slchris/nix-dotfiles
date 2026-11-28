@@ -11,7 +11,6 @@
     "$HOME/go/bin"
     "$HOME/.bun/bin"
     "$HOME/.lmstudio/bin"
-    "$HOME/.antigravity/antigravity/bin"
     # 应用自带的命令行工具：latex、tshark、imgcat。
     # Wireshark 由 Homebrew cask 提供，tshark 在 app bundle 里，不在 PATH。
     "/Library/TeX/texbin"
@@ -70,7 +69,6 @@
       command -v mise >/dev/null && eval "$(mise activate bash)"
 
       # 编辑器与命令行工具自带的 shell 集成。
-      [[ $TERM_PROGRAM == kiro ]] && . "$(kiro --locate-shell-integration-path bash)"
       [[ -f "$HOME/.openclaw/completions/openclaw.bash" ]] && . "$HOME/.openclaw/completions/openclaw.bash"
     '';
   };
