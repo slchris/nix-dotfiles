@@ -25,9 +25,9 @@
       url = "github:slchris/nur";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # oh-my-pi（omp）：另一个 coding agent，上游自带 home-manager 模块（programs.omp）。
-    # 它锁自己的 nixpkgs（unstable）和各种构建输入，不 follows，免得被 26.05 拖住构建。
-    omp.url = "github:can1357/oh-my-pi";
+    # pi（earendil-works/pi）：coding agent harness，只有 flake package、没有 HM 模块，
+    # 由 home/base/pi.nix 包一层 sops key 注入的 wrapper。它锁自己的 nixpkgs，不 follows。
+    pi.url = "github:earendil-works/pi/stable";
     # 各家 coding agent 共用的 skill 仓库。三个都没有 flake.nix，当源码树取来即可。
     # 它们只提供 SKILL.md 目录，由 home/base/agent-skills.nix 软链进 agent 的 skill 路径，
     # 升级走 nix flake update agents-skills-<名字>。
@@ -55,7 +55,7 @@
       catppuccin,
       sops-nix,
       nur-slchris,
-      omp,
+      pi,
       agents-skills-cloudflare,
       agents-skills-ponytail,
       agents-skills-mattpocock,
@@ -99,14 +99,13 @@
           imports = [
             catppuccin.homeModules.catppuccin
             sops-nix.homeManagerModules.sops
-            omp.homeManagerModules.default
             {
               sops.package = sops-nix.packages.${hosts.${name}}.sops-install-secrets;
               _module.args.nurPkgs = nur-slchris.legacyPackages.${hosts.${name}};
               # 见上面 nixpkgs-opencode 输入的说明：1.18.30 有回归，先钉住能用的版本。
               _module.args.opencodePkg = (import nixpkgs-opencode { system = hosts.${name}; }).opencode;
-              # omp 的包由 home/base/omp.nix 包一层 sops key 注入的 wrapper，这里只取上游包。
-              _module.args.ompPkg = omp.packages.${hosts.${name}}.default;
+              # pi 的包由 home/base/pi.nix 包一层 sops key 注入的 wrapper，这里只取上游包。
+              _module.args.piPkg = pi.packages.${hosts.${name}}.default;
               # agent skill 的源码树，由 home/base/agent-skills.nix 使用。与平台无关，各主机同一份。
               _module.args.agentSkillSources = {
                 cloudflare = agents-skills-cloudflare;

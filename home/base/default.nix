@@ -5,7 +5,7 @@
     ./agent-skills.nix
     ./claude-code.nix
     ./git.nix
-    ./omp.nix
+    ./pi.nix
     ./opencode.nix
     ./packages.nix
     ./pass.nix
