@@ -159,38 +159,42 @@ in
         interval = 5;
         format = "<label>";
         label = "%output%";
-        exec = toString (
-          pkgs.writeShellScript "polybar-battery" ''
-            bat=/sys/class/power_supply/${cfg.battery}
-            [ -r "$bat/capacity" ] || exit 0
-            cap=$(cat "$bat/capacity") || exit 0
-            status=$(cat "$bat/status" 2>/dev/null)
+        exec = "${
+          pkgs.writeShellApplication {
+            name = "polybar-battery";
+            runtimeInputs = [ pkgs.coreutils ];
+            text = ''
+              bat=/sys/class/power_supply/${cfg.battery}
+              [ -r "$bat/capacity" ] || exit 0
+              cap=$(cat "$bat/capacity") || exit 0
+              status=$(cat "$bat/status" 2>/dev/null)
 
-            case "$status" in
-              Charging|Full)
-                if [ "$cap" -ge 99 ]; then
-                  printf '%%{F${c.green}}󰁹 %s%%%%{F-}' "$cap"
-                else
-                  printf '%%{F${c.green}}󰂄 %s%%%%{F-}' "$cap"
-                fi
-                ;;
-              *)
-                if [ "$cap" -le 20 ]; then
-                  icon=󰁺; color=${c.red}
-                elif [ "$cap" -le 40 ]; then
-                  icon=󰁼; color=${c.peach}
-                elif [ "$cap" -le 60 ]; then
-                  icon=󰁾; color=${c.green}
-                elif [ "$cap" -le 80 ]; then
-                  icon=󰂀; color=${c.green}
-                else
-                  icon=󰁹; color=${c.green}
-                fi
-                printf '%%{F%s}%s %s%%%%{F-}' "$color" "$icon" "$cap"
-                ;;
-            esac
-          ''
-        );
+              case "$status" in
+                Charging|Full)
+                  if [ "$cap" -ge 99 ]; then
+                    printf '%%{F${c.green}}󰁹 %s%%%%{F-}' "$cap"
+                  else
+                    printf '%%{F${c.green}}󰂄 %s%%%%{F-}' "$cap"
+                  fi
+                  ;;
+                *)
+                  if [ "$cap" -le 20 ]; then
+                    icon=󰁺; color=${c.red}
+                  elif [ "$cap" -le 40 ]; then
+                    icon=󰁼; color=${c.peach}
+                  elif [ "$cap" -le 60 ]; then
+                    icon=󰁾; color=${c.green}
+                  elif [ "$cap" -le 80 ]; then
+                    icon=󰂀; color=${c.green}
+                  else
+                    icon=󰁹; color=${c.green}
+                  fi
+                  printf '%%{F%s}%s %s%%%%{F-}' "$color" "$icon" "$cap"
+                  ;;
+              esac
+            '';
+          }
+        }/bin/polybar-battery";
       };
 
       "module/date" = {
