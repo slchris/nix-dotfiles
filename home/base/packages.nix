@@ -10,6 +10,28 @@ let
   cfg = config.dotfiles.packages;
   # 分组里按名字剔除个别包，用于某台机器上该软件已由别处提供的情况。
   keep = lib.filter (p: !(lib.elem (lib.getName p) cfg.exclude));
+
+  # opencode 内置了 deepseek provider：只要 DEEPSEEK_API_KEY 在环境里，模型列表就有
+  # deepseek/deepseek-flash 等，不用在 opencode.jsonc 里写 provider。声明了 sops
+  # deepseek-api-key 的主机（enki）用这层 wrapper 启动时把 key 读进环境；没有 key 的
+  # 主机（或 keiki 这种由 magpie 提供 provider 的）不受影响，照常 exec 原二进制。
+  # key 与 claude-ds、omp、dsh 是同一把。
+  apiKeySecret = config.sops.secrets."deepseek-api-key" or null;
+  keyFiles = lib.optional (apiKeySecret != null) apiKeySecret.path ++ [
+    "/run/secrets/deepseek-api-key"
+  ];
+  opencodeCli = pkgs.writeShellScriptBin "opencode" ''
+    if [ -z "''${DEEPSEEK_API_KEY:-}" ]; then
+      for f in ${lib.concatStringsSep " " (map lib.escapeShellArg keyFiles)}; do
+        if [ -r "$f" ]; then
+          DEEPSEEK_API_KEY="$(cat "$f")"
+          export DEEPSEEK_API_KEY
+          break
+        fi
+      done
+    fi
+    exec ${opencodePkg}/bin/opencode "$@"
+  '';
 in
 {
   # 软件按用途分组，每台机器在 hosts/<主机>.nix 里按需开启。清单对照 Mac 上 Homebrew 安装的软件整理。
@@ -182,7 +204,8 @@ in
           claude-code
         ])
         # opencode 从固定的提交取，见 flake.nix 里 nixpkgs-opencode 的说明。
-        ++ [ opencodePkg ]
+        # 用 wrapper 启动时注入 DEEPSEEK_API_KEY，模型列表才会出现 deepseek/*。
+        ++ [ opencodeCli ]
       );
     })
   ];
