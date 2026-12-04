@@ -7,6 +7,16 @@
   # gpg 仍用机器上现有的 ~/.gnupg：插卡签名一直正常，暂不接管配置文件。
   programs.gpg.enable = lib.mkForce false;
 
+  # 连 keiki（家里的工作 Mac）：herdr 的 --remote / machine add 都走 SSH。
+  # 用 Bonjour 名 keiki.local 而不是固定 IP，DHCP 换租约后仍能解析；keiki 的 sshd
+  # 同时提供 ed25519 主机密钥，客户端默认就能协商，不需要放宽 HostKeyAlgorithms。
+  # 认证用 enki 自己的 ~/.ssh/id_ed25519；公钥在 keiki 的 nix-darwin 配置里声明。
+  programs.ssh.matchBlocks."keiki" = {
+    hostname = "keiki.local";
+    user = "chris";
+    identityFile = "~/.ssh/id_ed25519";
+  };
+
   dotfiles.packages = {
     cli.enable = true;
     dev.enable = true;
