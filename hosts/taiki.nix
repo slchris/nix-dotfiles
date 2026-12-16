@@ -10,7 +10,7 @@
     # 1080p 像素密度低，轻度微调让字形边缘更清晰。
     hinting = "slight";
     monitor = "DP-0";
-    networkInterface = "enp5s0f1";
+    networkInterface = "enp4s0";
     wallpaper = "${pkgs.nixos-artwork.wallpapers.catppuccin-mocha.gnomeFilePath}";
   };
 
