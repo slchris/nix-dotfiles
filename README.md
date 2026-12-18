@@ -1,14 +1,14 @@
 # nix-dotfiles
 
-个人的 home-manager 配置，目前用在 taiki（NixOS + i3）上。
+个人的 home-manager 配置，目前用在 taiki 与 hanrin（NixOS + i3/X11）和 sairin（NixOS + Hyprland/Wayland）上。
 
-系统层的配置（显卡驱动、输入法框架、LightDM、备份）不在这里。私密配置放在私有仓库 nix-secrets。
+系统层的配置（显卡驱动、输入法框架、LightDM、备份）不在 nix-dotfiles 里，但桌面合成器需要系统层配合：`dotfiles.desktop.compositor`（`i3` 或 `hyprland`，默认 `i3`）要与 NixOS 侧的 `workstation.desktop.compositor` 设成同一个值。私密配置放在私有仓库 nix-secrets。
 
 ## 目录
 
 - `home/base`：bash、git、tmux、配色、命令行工具
-- `home/linux/gui`：i3、polybar、picom、rofi、dunst、alacritty、字体、fcitx5 皮肤、锁屏
-- `hosts/<主机>.nix`：每台机器的显示器、字号、壁纸和软件分组
+- `home/linux/gui`：按 `dotfiles.desktop.compositor` 切换两套桌面：i3（polybar、picom、rofi、dunst、flameshot、锁屏）或 Hyprland（hyprland.conf、waybar、swaync、hyprlock/hypridle、hyprpaper、cliphist、hyprshot、hyprpolkitagent）；另含 alacritty、字体、fcitx5 皮肤、osd、power
+- `hosts/<主机>.nix`：每台机器的合成器、显示器、缩放、字号、壁纸和软件分组
 - `users/<用户>.nix`：个人身份，包括 git 提交者、签名密钥和私密配置
 
 配色是 Catppuccin Mocha。字体用 Inter、思源黑体和 Maple Mono NF CN。
@@ -36,7 +36,19 @@ nixpkgs.config.allowUnfreePredicate =
   pkg: builtins.elem (lib.getName pkg) nix-dotfiles.lib.unfreePackages;
 ```
 
-系统层还需要启用 i3、fcitx5、`programs.i3lock` 和 `programs.dconf`。
+系统层还需要配合：
+- i3：`services.xserver.windowManager.i3`、`programs.i3lock`。
+- Hyprland：`programs.hyprland`（含 XWayland）、`security.pam.services.hyprlock`、fcitx5 的 `waylandFrontend`，以及 `dotfiles.desktop.compositor = "hyprland"`。
+- 两者都要 `programs.dconf` 与 fcitx5。
+
+## Hyprland 桌面
+
+`home/linux/gui/hyprland.nix` 只在 `dotfiles.desktop.compositor == "hyprland"` 时生效，其余 i3 相关模块用 `mkIf` 关掉，互不冲突：
+
+- 窗口规则与快捷键在 `hyprland.conf`（`$mod = SUPER`），键位与 i3 对齐；`xkbOptions` 写进 `input:kb_options`，`monitor` 由 `cfg.monitor` 与 `cfg.scale`（`dpi / 96`）生成 `monitor=...,preferred,auto,<scale>`。
+- 状态栏 waybar、通知 swaync、锁屏 hyprlock + 空闲 hypridle、壁纸 hyprpaper、剪贴板 cliphist、截图 hyprshot、认证弹窗 hyprpolkitagent。
+- XDG 自启动由 `systemd.enableXdgAutostart = true` 打开（fcitx5、nm-applet 随 `hyprland-session.target` 启动）。
+- catppuccin 的 hyprland 模块只支持 lua 配置格式，已关闭，配色用 `home/linux/gui/palette.nix` 手写。
 
 私密配置通过 `dotfiles.secrets.sopsFile` 传入，不设置就不启用。
 
