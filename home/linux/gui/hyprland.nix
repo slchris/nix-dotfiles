@@ -23,8 +23,14 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
     configType = "hyprlang";
     xwayland.enable = true;
     systemd.enable = true;
+    # 让 systemd-xdg-autostart-generator 拉起 XDG 自启动项（fcitx5、nm-applet）：
+    # i3 由 xsession 包装脚本启动它们，Hyprland 走 hyprland-session.target → xdg-desktop-autostart.target。
+    systemd.enableXdgAutostart = true;
     settings = {
       "$mod" = mod;
+
+      # 显示器分辨率与缩放（scale = dpi / 96）。
+      monitor = lib.optional (cfg.monitor != null) "${cfg.monitor},preferred,auto,${toString cfg.scale}";
 
       general = {
         gaps_in = 4;

@@ -19,6 +19,8 @@
   dotfiles.desktop = {
     # Hyprland（Wayland）桌面。系统层的 workstation.desktop.compositor 也要设成同一个值。
     compositor = "hyprland";
+    # macOS 习惯：Ctrl 与 Caps Lock 交换（Hyprland 的 input:kb_options）。
+    xkbOptions = "ctrl:swapcaps";
     # 2304x1440 按 2 倍缩放，逻辑分辨率 1152x720；偏小的话可以改成 144（1.5 倍，1536x960）。
     dpi = 192;
     fontSize = 11;
