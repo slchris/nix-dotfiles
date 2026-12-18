@@ -2,6 +2,20 @@
 {
   # 每台机器不同的部分，在 hosts/<主机>.nix 里设置。
   options.dotfiles.desktop = {
+    compositor = lib.mkOption {
+      type = lib.types.enum [
+        "i3"
+        "hyprland"
+      ];
+      default = "i3";
+      description = "桌面合成器：i3（X11）或 Hyprland（Wayland）。系统层也要切到对应的会话。";
+    };
+    xkbOptions = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      example = "ctrl:swapcaps";
+      description = "XKB 选项（Hyprland 的 input:kb_options）。";
+    };
     dpi = lib.mkOption {
       type = lib.types.int;
       default = 96;

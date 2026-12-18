@@ -2,7 +2,7 @@
 let
   inherit (config.dotfiles.desktop) scale;
 in
-{
+lib.mkIf (config.dotfiles.desktop.compositor == "i3") {
   # picom 包自带 XDG 自启动项，会在 systemd 服务之外再启动一份并报错退出，这里隐藏它。
   xdg.configFile."autostart/picom.desktop".text = ''
     [Desktop Entry]

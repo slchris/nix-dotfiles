@@ -206,36 +206,39 @@ in
   # 与 i3.nix 保持同样的 mkOptionDefault 优先级，否则会覆盖掉全部默认快捷键。
   # 整个属性集要包在 mkOptionDefault 里面：写成 mkOptionDefault { … } // { … } 时，后面的键落在
   # mkOptionDefault 返回的包装对象上，模块系统只读取其中的 content，这些键会被静默丢弃。
-  xsession.windowManager.i3.config.keybindings = lib.mkOptionDefault (
-    {
-      "XF86AudioRaiseVolume" = run "volume up";
-      "XF86AudioLowerVolume" = run "volume down";
-      "XF86AudioMute" = run "volume mute";
-      "XF86AudioMicMute" = run "mic";
-      # 飞行模式键：ThinkPad 上 Fn+F8 由 intel-hid 发出 RFKill，老机型的 Fn+F5 由 thinkpad_acpi 发出 WLAN。
-      "XF86RFKill" = run "airplane";
-      "XF86WLAN" = run "airplane";
-    }
-    // lib.optionalAttrs (cfg.backlight != null) {
-      "XF86MonBrightnessUp" = run "brightness ${cfg.backlight} up";
-      "XF86MonBrightnessDown" = run "brightness ${cfg.backlight} down";
-    }
-    // lib.optionalAttrs (cfg.keyboardBacklight != null) {
-      "XF86KbdLightOnOff" = run "keyboard ${cfg.keyboardBacklight}";
-    }
-    // lib.optionalAttrs (cfg.keyboardBacklight != null && cfg.keyboardBacklightAdjust) {
-      "XF86KbdBrightnessUp" = run "keyboard-adjust ${cfg.keyboardBacklight} up";
-      "XF86KbdBrightnessDown" = run "keyboard-adjust ${cfg.keyboardBacklight} down";
-    }
-    # 显示切换菜单里有“只用笔记本屏幕”，只给有内置屏的笔记本（设置了 backlight）绑定。
-    // lib.optionalAttrs (cfg.backlight != null && cfg.monitor != null) {
-      "XF86Display" = run "display ${cfg.monitor}";
-    }
-    // lib.optionalAttrs cfg.powerProfiles {
-      "Mod4+Shift+p" = run "profile cycle";
-    }
+  xsession.windowManager.i3.config.keybindings = lib.mkIf (cfg.compositor == "i3") (
+    lib.mkOptionDefault (
+      {
+        "XF86AudioRaiseVolume" = run "volume up";
+        "XF86AudioLowerVolume" = run "volume down";
+        "XF86AudioMute" = run "volume mute";
+        "XF86AudioMicMute" = run "mic";
+        # 飞行模式键：ThinkPad 上 Fn+F8 由 intel-hid 发出 RFKill，老机型的 Fn+F5 由 thinkpad_acpi 发出 WLAN。
+        "XF86RFKill" = run "airplane";
+        "XF86WLAN" = run "airplane";
+      }
+      // lib.optionalAttrs (cfg.backlight != null) {
+        "XF86MonBrightnessUp" = run "brightness ${cfg.backlight} up";
+        "XF86MonBrightnessDown" = run "brightness ${cfg.backlight} down";
+      }
+      // lib.optionalAttrs (cfg.keyboardBacklight != null) {
+        "XF86KbdLightOnOff" = run "keyboard ${cfg.keyboardBacklight}";
+      }
+      // lib.optionalAttrs (cfg.keyboardBacklight != null && cfg.keyboardBacklightAdjust) {
+        "XF86KbdBrightnessUp" = run "keyboard-adjust ${cfg.keyboardBacklight} up";
+        "XF86KbdBrightnessDown" = run "keyboard-adjust ${cfg.keyboardBacklight} down";
+      }
+      # 显示切换菜单里有“只用笔记本屏幕”，只给有内置屏的笔记本（设置了 backlight）绑定。
+      // lib.optionalAttrs (cfg.backlight != null && cfg.monitor != null) {
+        "XF86Display" = run "display ${cfg.monitor}";
+      }
+      // lib.optionalAttrs cfg.powerProfiles {
+        "Mod4+Shift+p" = run "profile cycle";
+      }
+    )
   );
 
+  # Hyprland 的快捷键在 hyprland.nix 里直接调 osd（exec）。i3 的快捷键见上。
   systemd.user.services.power-profile-osd = lib.mkIf cfg.powerProfiles {
     Unit = {
       Description = "Notify when the power profile changes";

@@ -10,7 +10,7 @@ let
   size = toString cfg.fontSize;
   px = n: n * cfg.scale;
 in
-{
+lib.mkIf (config.dotfiles.desktop.compositor == "i3") {
   # 不让 systemd 在会话启动时自启 polybar（tray.target 会早于 i3）：它的 i3/xwindow
   # 模块只在启动时探测一次，早于 i3 会失败并被永久禁用。改由 i3 启动/重载时拉起，
   # 见 i3.nix 的 startup 命令。

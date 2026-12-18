@@ -13,9 +13,10 @@ in
     enable = true;
     stores = [ config.programs.password-store.settings.PASSWORD_STORE_DIR ];
   };
-  xsession.windowManager.i3.config.keybindings = lib.mkIf config.dotfiles.pass.enable (
-    lib.mkOptionDefault { "Mod4+p" = "exec --no-startup-id rofi-pass"; }
-  );
+  # i3 下用 rofi-pass 的快捷键；Hyprland 的 bind 在 hyprland.nix 里。
+  xsession.windowManager.i3.config.keybindings = lib.mkIf (
+    config.dotfiles.pass.enable && cfg.compositor == "i3"
+  ) (lib.mkOptionDefault { "Mod4+p" = "exec --no-startup-id rofi-pass"; });
 
   programs.rofi = {
     enable = true;

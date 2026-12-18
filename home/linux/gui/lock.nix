@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   inherit (config.dotfiles.desktop) scale;
   c = import ../../palette.nix;
@@ -37,7 +42,7 @@ let
     ${dunstctl} set-paused false
   '';
 in
-{
+lib.mkIf (config.dotfiles.desktop.compositor == "i3") {
   # xss-lock 在两种情况下锁屏：无操作超时，以及 systemd 准备休眠或执行 loginctl lock-session 时。
   # --transfer-sleep-lock 让休眠等到锁屏画面出现后再进行，唤醒时不会闪现桌面内容。
   services.screen-locker = {

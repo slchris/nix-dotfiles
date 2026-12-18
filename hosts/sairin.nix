@@ -17,6 +17,8 @@
   ];
 
   dotfiles.desktop = {
+    # Hyprland（Wayland）桌面。系统层的 workstation.desktop.compositor 也要设成同一个值。
+    compositor = "hyprland";
     # 2304x1440 按 2 倍缩放，逻辑分辨率 1152x720；偏小的话可以改成 144（1.5 倍，1536x960）。
     dpi = 192;
     fontSize = 11;

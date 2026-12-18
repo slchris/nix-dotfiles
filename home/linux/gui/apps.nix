@@ -65,15 +65,24 @@ in
       programs.fzf.enable = true;
       programs.zathura.enable = true;
 
-      # 剪贴板历史，Mod+Shift+v 打开（Mod+v 是 i3 默认的纵向分割）。源程序关闭后复制的内容和截图仍然可以粘贴。
-      services.copyq.enable = true;
-      xsession.windowManager.i3.config.keybindings = lib.mkOptionDefault {
-        "Mod4+Shift+v" = "exec --no-startup-id ${config.services.copyq.package}/bin/copyq toggle";
-      };
-      xsession.windowManager.i3.config.floating.criteria = [ { class = "copyq"; } ];
+      # 剪贴板历史：i3 下用 copyq，Hyprland 下用 cliphist（在 hyprland.nix 里启用）。
+      # Mod+Shift+v 打开；源程序关闭后复制的内容和截图仍然可以粘贴。
+      services.copyq.enable = lib.mkIf (config.dotfiles.desktop.compositor == "i3") true;
+      xsession.windowManager.i3.config.keybindings =
+        lib.mkIf (config.dotfiles.desktop.compositor == "i3")
+          (
+            lib.mkOptionDefault {
+              "Mod4+Shift+v" = "exec --no-startup-id ${config.services.copyq.package}/bin/copyq toggle";
+            }
+          );
+      xsession.windowManager.i3.config.floating.criteria =
+        lib.mkIf (config.dotfiles.desktop.compositor == "i3")
+          [
+            { class = "copyq"; }
+          ];
 
-      # 身份验证弹窗（挂载磁盘、NetworkManager 修改连接等）。
-      services.polkit-gnome.enable = true;
+      # 身份验证弹窗（挂载磁盘、NetworkManager 修改连接等）：i3 用 polkit-gnome，Hyprland 用 hyprpolkitagent。
+      services.polkit-gnome.enable = lib.mkIf (config.dotfiles.desktop.compositor == "i3") true;
       # U 盘插入后自动挂载，并在托盘显示。
       services.udiskie = {
         enable = true;

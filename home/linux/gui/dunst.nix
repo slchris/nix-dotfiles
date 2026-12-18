@@ -1,11 +1,13 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.dotfiles.desktop;
   c = import ../../palette.nix;
 in
 {
+  # 通知：i3 用 dunst、Hyprland 用 swaync（hyprland.nix）。两个都开会争 org.freedesktop.Notifications。
+  # osd.nix 的提示通过 notify-send 走栈标签，两者的通知实现都支持。
   services.dunst = {
-    enable = true;
+    enable = cfg.compositor == "i3";
     settings.global = {
       font = "Inter ${toString cfg.fontSize}";
       origin = "top-right";

@@ -17,7 +17,7 @@ let
     childBorder = border;
   };
 in
-{
+lib.mkIf (config.dotfiles.desktop.compositor == "i3") {
   # 由 home-manager 生成 ~/.xsession 启动 i3。部署时重启 display-manager 会直接杀掉会话，
   # graphical-session.target 与旧的 DISPLAY 留在 systemd 用户实例里；~/.xprofile 在下次登录时先清理它们。
   xsession.enable = true;
