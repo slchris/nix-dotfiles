@@ -17,6 +17,15 @@
     identityFile = "~/.ssh/id_ed25519";
   };
 
+  # 每台设备一把自己的签名密钥，不共用 YubiKey 上那把。enki 的私钥只在
+  # ~/.gnupg 里（2026-12-18 生成，ed25519，仅签名）；UID 与 keiki 同邮箱，所以
+  # signingKey 写完整 UID，gpg 才能唯一定位到这一把。
+  dotfiles.git.signingKey = lib.mkForce "Chris Su (enki) <chris@lesscrowds.org>";
+  dotfiles.git.publicKeys = [
+    ../keys/chris.asc
+    ../keys/enki.asc
+  ];
+
   dotfiles.packages = {
     cli.enable = true;
     dev.enable = true;

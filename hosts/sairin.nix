@@ -7,6 +7,15 @@
   # 配好凭据后删掉这一行，并删除 /home/chris/.password-store 让它重新克隆。
   dotfiles.pass.enable = lib.mkForce false;
 
+  # 每台设备一把自己的签名密钥，不共用 YubiKey 上那把。sairin 的私钥只在
+  # ~/.gnupg 里（2026-12-18 生成，ed25519，仅签名）；UID 与 keiki 同邮箱，所以
+  # signingKey 写完整 UID，gpg 才能唯一定位到这一把。
+  dotfiles.git.signingKey = lib.mkForce "Chris Su (sairin) <chris@lesscrowds.org>";
+  dotfiles.git.publicKeys = [
+    ../keys/chris.asc
+    ../keys/sairin.asc
+  ];
+
   dotfiles.desktop = {
     # 2304x1440 按 2 倍缩放，逻辑分辨率 1152x720；偏小的话可以改成 144（1.5 倍，1536x960）。
     dpi = 192;
