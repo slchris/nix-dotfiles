@@ -25,8 +25,12 @@ let
     ];
     text = ''
       # notify <类别> <标题> <正文> [进度 0-100] [进度条颜色]
+      # 同一个类别（音量/亮度/键盘背光……）要原地替换上一条，而不是每按一次堆一个通知。
+      # dunst 认 x-dunst-stack-tag；Hyprland 下的 swaync 不认它，只认
+      # x-canonical-private-synchronous（按这个值替换同一条），所以两个 tag 都给。
       notify() {
         local args=(--app-name=OSD --urgency=low --expire-time=1500 --transient
+          --hint="string:x-canonical-private-synchronous:osd-$1"
           --hint="string:x-dunst-stack-tag:osd-$1")
         if [[ $# -ge 4 ]]; then
           args+=(--hint="int:value:$4" --hint="string:hlcolor:''${5:-${c.lavender}}")

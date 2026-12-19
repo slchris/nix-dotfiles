@@ -110,6 +110,12 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
         "${mod}, E, exec, thunar"
         "${mod} SHIFT, S, exec, hyprshot -m region --clipboard-only"
         "${mod} SHIFT, X, exec, loginctl lock-session"
+        # macOS 风格截图（mod = SUPER 当 Command 用）：
+        #   SUPER+Shift+3  整屏，存文件并复制到剪贴板
+        #   SUPER+Shift+4  框选区域，存文件并复制到剪贴板
+        # hyprshot 不带 --clipboard-only 时会存到 ~/Pictures/Screenshots 并同时 wl-copy。
+        "${mod} SHIFT, 3, exec, hyprshot -m output"
+        "${mod} SHIFT, 4, exec, hyprshot -m region"
         # 没有修饰键的绑定要写成 " , 键" ：写成 "Print, exec, …" 时 Hyprland 会把 exec 后面的
         # 命令当成 dispatcher 去解析，报 Invalid dispatcher，绑定的截屏键整个不生效。
         ", Print, exec, hyprshot -m region --clipboard-only"
@@ -142,8 +148,9 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
         "${mod}, 0, workspace, 10"
         "${mod} SHIFT, 1, movetoworkspace, 1"
         "${mod} SHIFT, 2, movetoworkspace, 2"
-        "${mod} SHIFT, 3, movetoworkspace, 3"
-        "${mod} SHIFT, 4, movetoworkspace, 4"
+        # 3、4 留给截图快捷键（见上），把窗口移到 3/4 号工作区改用 SUPER+SHIFT+ALT。
+        "${mod} SHIFT ALT, 3, movetoworkspace, 3"
+        "${mod} SHIFT ALT, 4, movetoworkspace, 4"
         "${mod} SHIFT, 5, movetoworkspace, 5"
         "${mod} SHIFT, 6, movetoworkspace, 6"
         "${mod} SHIFT, 7, movetoworkspace, 7"
