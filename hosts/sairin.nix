@@ -42,11 +42,14 @@
   };
 
   dotfiles.packages = {
-    # 2015 款 Core M + 8GB、无风扇、蓝牙无固件、内放无声的 12 寸本子，只当轻量 SSH
-    # 终端与编辑器用。只开命令行工具与 AI agent（opencode + DeepSeek key 由 wrapper
-    # 注入），dev/cloud/kubernetes/gui 全关（codeql、consul、nomad、kubectl 等都不装），
-    # 桌面只留 apps.nix 里无条件那部分（feh/mpv/pavucontrol/copyq/zathura 等轻量件）。
+    # 2015 款 Core M + 8GB、无风扇、蓝牙无固件、内放无声的 12 寸本子，只当 SSH
+    # 终端与编辑器用。开命令行工具、AI agent（opencode + DeepSeek key 由 wrapper 注入）、
+    # Kubernetes 与云工具（kubectl/k9s/helm/argocd… 以及 kubeconfig 里 exec 用的 aws/gcloud）。
+    # dev/gui 仍关着（codeql、qemu、gradle、libreoffice 等太重），桌面只留 apps.nix
+    # 里无条件那部分（feh/mpv/pavucontrol/copyq/zathura 等轻量件）。
     cli.enable = true;
     ai.enable = true;
+    cloud.enable = true;
+    kubernetes.enable = true;
   };
 }
