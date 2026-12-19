@@ -111,10 +111,11 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
         "${mod} SHIFT, S, exec, hyprshot -m region --clipboard-only"
         "${mod} SHIFT, X, exec, loginctl lock-session"
         # macOS 风格截图（mod = SUPER 当 Command 用）：
-        #   SUPER+Shift+3  整屏，存文件并复制到剪贴板
+        #   SUPER+Shift+3  当前整屏，存文件并复制到剪贴板
         #   SUPER+Shift+4  框选区域，存文件并复制到剪贴板
         # hyprshot 不带 --clipboard-only 时会存到 ~/Pictures/Screenshots 并同时 wl-copy。
-        "${mod} SHIFT, 3, exec, hyprshot -m output"
+        # 只写 -m output 会用 slurp 让你再选显示器，-m output -m active 才是直接截当前屏。
+        "${mod} SHIFT, 3, exec, hyprshot -m output -m active"
         "${mod} SHIFT, 4, exec, hyprshot -m region"
         # 没有修饰键的绑定要写成 " , 键" ：写成 "Print, exec, …" 时 Hyprland 会把 exec 后面的
         # 命令当成 dispatcher 去解析，报 Invalid dispatcher，绑定的截屏键整个不生效。
