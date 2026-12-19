@@ -110,7 +110,9 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
         "${mod}, E, exec, thunar"
         "${mod} SHIFT, S, exec, hyprshot -m region --clipboard-only"
         "${mod} SHIFT, X, exec, loginctl lock-session"
-        "Print, exec, hyprshot -m region --clipboard-only"
+        # 没有修饰键的绑定要写成 " , 键" ：写成 "Print, exec, …" 时 Hyprland 会把 exec 后面的
+        # 命令当成 dispatcher 去解析，报 Invalid dispatcher，绑定的截屏键整个不生效。
+        ", Print, exec, hyprshot -m region --clipboard-only"
         "SHIFT, Print, exec, hyprshot -m output --clipboard-only"
         "${mod} SHIFT, V, exec, cliphist list | rofi -dmenu | cliphist decode | wl-copy"
 
@@ -192,14 +194,15 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
 
       # 浮窗：对话框、设置窗口等（与 i3.nix 的 floating.criteria 对齐）。
       # Hyprland 0.55 起 windowrulev2 已废弃，改用扁平的 windowrule：match 属性带 match: 前缀，
-      # 效果名后跟值；只写效果名等于设为 1（true）。
+      # 效果名后跟值；float 是布尔效果，必须写 float on，只写 float 会报
+      # "invalid field float: missing a value" 被丢掉。
       windowrule = [
-        "match:class ^(pavucontrol)$, float"
-        "match:class ^([Nn]m-connection-editor)$, float"
-        "match:class ^(fcitx5-config-qt)$, float"
-        "match:class ^(blueman-manager)$, float"
-        "match:title ^(CopyQ)$, float"
-        "match:title ^(Flameshot)$, float"
+        "match:class ^(pavucontrol)$, float on"
+        "match:class ^([Nn]m-connection-editor)$, float on"
+        "match:class ^(fcitx5-config-qt)$, float on"
+        "match:class ^(blueman-manager)$, float on"
+        "match:title ^(CopyQ)$, float on"
+        "match:title ^(Flameshot)$, float on"
       ];
     };
   };
@@ -428,15 +431,22 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
           blur_size = 8;
         }
       ];
+      # hyprlock 0.9.5 的选项名：确认/错误提示是 check_text（不是 checking_text），
+      # 边框是 outer_color（不是 outline_color）。颜色要写 rgb(RRGGBB)，写 #RRGGBB 会被
+      # hyprlang 当成注释，报 cannot parse "" as an int。
       input-field = [
         {
           size = "${toString (220 * cfg.scale)},${toString (50 * cfg.scale)}";
-          outline_color = "rgb(${hex c.lavender})";
+          outer_color = "rgb(${hex c.lavender})";
+          inner_color = "rgb(${hex c.base})";
+          font_color = "rgb(${hex c.text})";
+          check_color = "rgb(${hex c.blue})";
+          fail_color = "rgb(${hex c.red})";
           dots_center = true;
           fade_on_empty = false;
           placeholder_text = "Password…";
           fail_text = "Wrong password";
-          checking_text = "Verifying";
+          check_text = "Verifying";
           font_family = "Inter";
         }
       ];
@@ -445,7 +455,7 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
           text = "$TIME";
           font_size = 56 * cfg.scale;
           font_family = "Inter";
-          color = c.text;
+          color = "rgb(${hex c.text})";
           position = "0, 80";
           halign = "center";
           valign = "center";
@@ -454,7 +464,7 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
           text = "$LAYOUT";
           font_size = 14 * cfg.scale;
           font_family = "Inter";
-          color = c.subtext0;
+          color = "rgb(${hex c.subtext0})";
           position = "0, -40";
           halign = "center";
           valign = "center";
@@ -484,6 +494,12 @@ lib.mkIf (config.dotfiles.desktop.compositor == "hyprland") {
       ];
     };
   };
+
+  # Hyprland 的快捷键直接 exec 命令名（osd、wl-copy、cliphist），这些命令要在
+  # home.packages 里才进会话 PATH。osd 由 osd.nix 构建并放进 home.packages。
+  home.packages = with pkgs; [
+    wl-clipboard
+  ];
 
   # 身份验证弹窗（挂载磁盘、NetworkManager 修改连接等）。
   services.hyprpolkitagent.enable = true;

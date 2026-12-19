@@ -203,6 +203,10 @@ let
   run = args: "exec --no-startup-id ${osd}/bin/osd ${args}";
 in
 {
+  # i3 的快捷键用 ${osd}/bin/osd 的绝对路径；Hyprland 的快捷键直接 exec osd，
+  # 所以把 osd 放进 home.packages 才会进会话的 PATH。
+  home.packages = [ osd ];
+
   # 与 i3.nix 保持同样的 mkOptionDefault 优先级，否则会覆盖掉全部默认快捷键。
   # 整个属性集要包在 mkOptionDefault 里面：写成 mkOptionDefault { … } // { … } 时，后面的键落在
   # mkOptionDefault 返回的包装对象上，模块系统只读取其中的 content，这些键会被静默丢弃。
