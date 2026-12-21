@@ -206,6 +206,9 @@ in
         # opencode 从固定的提交取，见 flake.nix 里 nixpkgs-opencode 的说明。
         # 用 wrapper 启动时注入 DEEPSEEK_API_KEY，模型列表才会出现 deepseek/*。
         ++ [ opencodeCli ]
+        # Antigravity CLI（agy）：nixpkgs 的版本（1.5.29）落后上游，取官方预编译二进制并关掉自更新，
+        # 见 ./agy-bin.nix。
+        ++ [ (pkgs.callPackage ./agy-bin.nix { }) ]
       );
     })
   ];
