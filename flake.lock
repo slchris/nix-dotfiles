@@ -16,6 +16,22 @@
         "type": "github"
       }
     },
+    "agents-skills-everystate": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797797621,
+        "narHash": "sha256-pl3CosUbuAN+ipjhrACPOFTJAt4gxcVICzL+DtBgJH4=",
+        "owner": "mattzcarey",
+        "repo": "everystate",
+        "rev": "76d8caab2acd72e00c83fb7c816bf9503b7ae78b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mattzcarey",
+        "repo": "everystate",
+        "type": "github"
+      }
+    },
     "agents-skills-mattpocock": {
       "flake": false,
       "locked": {
@@ -306,11 +322,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1790871724,
-        "narHash": "sha256-tWqJlQxZwJzvoPLIcllJJ19hUlYVvNIvbfo7Wd2TxIk=",
+        "lastModified": 1797857404,
+        "narHash": "sha256-lmtBxtj6EX/hP9IHuX2YnBuH2i85WAfez5gHCx47zik=",
         "owner": "slchris",
         "repo": "nur",
-        "rev": "85b1012ade7b067262941e64212f9635ed4dacf2",
+        "rev": "9f7fb8ca283b2f6637f31854d7c5d6e8ab09ff2b",
         "type": "github"
       },
       "original": {
@@ -370,6 +386,7 @@
     "root": {
       "inputs": {
         "agents-skills-cloudflare": "agents-skills-cloudflare",
+        "agents-skills-everystate": "agents-skills-everystate",
         "agents-skills-mattpocock": "agents-skills-mattpocock",
         "agents-skills-ponytail": "agents-skills-ponytail",
         "catppuccin": "catppuccin",

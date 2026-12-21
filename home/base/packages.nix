@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  nurPkgs,
   opencodePkg,
   pkgs,
   unstablePkgs,
@@ -113,6 +114,7 @@ in
           cmake
           codeql
           dnsperf
+          nurPkgs.everystate
           git-filter-repo
           git-lfs
           gitleaks

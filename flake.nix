@@ -28,7 +28,7 @@
     # pi（earendil-works/pi）：coding agent harness，只有 flake package、没有 HM 模块，
     # 由 home/base/pi.nix 包一层 sops key 注入的 wrapper。它锁自己的 nixpkgs，不 follows。
     pi.url = "github:earendil-works/pi/stable";
-    # 各家 coding agent 共用的 skill 仓库。三个都没有 flake.nix，当源码树取来即可。
+    # 各家 coding agent 共用的 skill 仓库。四个都没有 flake.nix，当源码树取来即可。
     # 它们只提供 SKILL.md 目录，由 home/base/agent-skills.nix 软链进 agent 的 skill 路径，
     # 升级走 nix flake update agents-skills-<名字>。
     agents-skills-cloudflare = {
@@ -41,6 +41,10 @@
     };
     agents-skills-mattpocock = {
       url = "github:mattpocock/skills";
+      flake = false;
+    };
+    agents-skills-everystate = {
+      url = "github:mattzcarey/everystate";
       flake = false;
     };
   };
@@ -59,6 +63,7 @@
       agents-skills-cloudflare,
       agents-skills-ponytail,
       agents-skills-mattpocock,
+      agents-skills-everystate,
       ...
     }:
     let
@@ -111,6 +116,7 @@
                 cloudflare = agents-skills-cloudflare;
                 ponytail = agents-skills-ponytail;
                 mattpocock = agents-skills-mattpocock;
+                everystate = agents-skills-everystate;
               };
               _module.args.unstablePkgs = import nixpkgs-unstable {
                 system = hosts.${name};

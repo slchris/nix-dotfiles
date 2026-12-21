@@ -68,6 +68,7 @@ let
   picked =
     discover (agentSkillSources.cloudflare + "/skills")
     ++ discover (agentSkillSources.ponytail + "/skills")
+    ++ discover (agentSkillSources.everystate + "/skills")
     ++ map (p: {
       name = lib.last (lib.splitString "/" p);
       path = agentSkillSources.mattpocock + "/skills/${p}";
