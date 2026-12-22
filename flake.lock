@@ -304,11 +304,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797930503,
-        "narHash": "sha256-5sVBQwTP5m/QYZz5BiL8KICre4jC3Vu+4qof0n93KAw=",
+        "lastModified": 1797931473,
+        "narHash": "sha256-KmjjxW3MgwSZydtEpOkbUJb7KALlteLVa5ZbPUUcOhk=",
         "owner": "slchris",
         "repo": "nur",
-        "rev": "c74ee370f0e793b29c2c489aa856c1b6d58f97d7",
+        "rev": "44e55395160e3a68224789bc7cb6a3b4c1920ca9",
         "type": "github"
       },
       "original": {
