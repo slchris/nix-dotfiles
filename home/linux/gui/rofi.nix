@@ -6,24 +6,29 @@
 }:
 let
   cfg = config.dotfiles.desktop;
+  # nixpkgs 已移除无人维护的 rofi-pass，用 rofi -dmenu + pass -c 替代。
+  passDir = config.programs.password-store.settings.PASSWORD_STORE_DIR;
+  passMenu = pkgs.writeShellScript "rofi-pass-menu" ''
+    shopt -s nullglob globstar
+    cd ${lib.escapeShellArg passDir} || exit 1
+    files=( **/*.gpg )
+    [ "''${#files[@]}" -gt 0 ] || exit 0
+    entry="$(printf '%s\n' "''${files[@]%.gpg}" | ${config.programs.rofi.finalPackage}/bin/rofi -dmenu -i -p pass)"
+    [ -n "$entry" ] && exec ${config.programs.password-store.package}/bin/pass show -c "$entry"
+  '';
 in
 {
-  # Mod+p 搜索 pass 条目，选中后复制口令或自动输入。
-  programs.rofi.pass = lib.mkIf config.dotfiles.pass.enable {
-    enable = true;
-    stores = [ config.programs.password-store.settings.PASSWORD_STORE_DIR ];
-  };
-  # i3 下用 rofi-pass 的快捷键；Hyprland 的 bind 在 hyprland.nix 里。
+  # i3 下 Mod+p 搜索 pass 条目并复制口令到剪贴板。
   xsession.windowManager.i3.config.keybindings = lib.mkIf (
     config.dotfiles.pass.enable && cfg.compositor == "i3"
-  ) (lib.mkOptionDefault { "Mod4+p" = "exec --no-startup-id rofi-pass"; });
+  ) (lib.mkOptionDefault { "Mod4+p" = "exec --no-startup-id ${passMenu}"; });
 
   programs.rofi = {
     enable = true;
-    font = "Inter ${toString (cfg.fontSize + 1)}";
-    terminal = "alacritty";
     plugins = [ pkgs.rofi-calc ];
-    extraConfig = {
+    settings = {
+      font = "Inter ${toString (cfg.fontSize + 1)}";
+      terminal = "alacritty";
       modi = "drun,run,window,calc";
       dpi = cfg.dpi;
       show-icons = true;

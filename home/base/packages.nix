@@ -4,7 +4,6 @@
   nurPkgs,
   opencodePkg,
   pkgs,
-  unstablePkgs,
   ...
 }:
 let
@@ -147,21 +146,20 @@ in
 
     (lib.mkIf cfg.cloud.enable {
       home.packages = keep (
-        (with pkgs; [
+        with pkgs;
+        [
           aliyun-cli
           ansible
           awscli2
           cloudflared
           consul
-          minio-client
           google-cloud-sdk
+          pulumi-bin
           s3cmd
           supabase-cli
           terragrunt
           tfsec
-        ])
-        # pulumi 发版比稳定版 nixpkgs 快得多（26.05 还停在 3.237.0），改从 unstable 取。
-        ++ (with unstablePkgs; [ pulumi-bin ])
+        ]
       );
     })
 
@@ -199,19 +197,16 @@ in
       programs.k9s.enable = true;
     })
 
-    # 这些工具几乎每周发版，稳定版 nixpkgs 落后太多，从 unstable 取。
     (lib.mkIf cfg.ai.enable {
-      home.packages = keep (
-        (with unstablePkgs; [
-          claude-code
-        ])
+      home.packages = keep ([
+        pkgs.claude-code
         # opencode 从固定的提交取，见 flake.nix 里 nixpkgs-opencode 的说明。
         # 用 wrapper 启动时注入 DEEPSEEK_API_KEY，模型列表才会出现 deepseek/*。
-        ++ [ opencodeCli ]
-        # Antigravity CLI（agy）：nixpkgs 的版本（1.5.29）落后上游，取官方预编译二进制并关掉自更新，
+        opencodeCli
+        # Antigravity CLI（agy）：nixpkgs 的版本落后上游，取官方预编译二进制并关掉自更新，
         # 见 ./agy-bin.nix。
-        ++ [ (pkgs.callPackage ./agy-bin.nix { }) ]
-      );
+        (pkgs.callPackage ./agy-bin.nix { })
+      ]);
     })
   ];
 }

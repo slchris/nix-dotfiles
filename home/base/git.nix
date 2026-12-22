@@ -89,38 +89,40 @@ in
         trust = 5;
       }) cfg.publicKeys;
       # Linux 上读卡交给系统的 pcscd，scdaemon 自带的 CCID 驱动会与它争用设备。
-      scdaemonSettings = lib.mkIf pkgs.stdenv.isLinux { disable-ccid = true; };
+      scdaemonSettings = lib.mkIf pkgs.stdenv.hostPlatform.isLinux { disable-ccid = true; };
     };
 
     # 私钥在 OpenPGP 卡上时，gpg 要先执行一次 --card-status 才会在 ~/.gnupg 里记下私钥位置，否则签名报找不到私钥。
     # 登录时执行一次；插卡时由系统层的 udev 规则再次触发。已经记下所有签名密钥时不碰卡，
     # 记录完成后结束本用户的 scdaemon 释放读卡器，避免多个用户同时登录时抢占别人的卡。
-    systemd.user.services.gpg-card-learn = lib.mkIf (pkgs.stdenv.isLinux && signingKeys != [ ]) {
-      # 目标会等它想要的 oneshot 服务结束才算到达；排在桌面会话之后，避免没插卡时等满 10 秒才启动输入法等自启动项。
-      Unit = {
-        Description = "Record private keys stored on OpenPGP cards";
-        After = [ "graphical-session.target" ];
-      };
-      Service = {
-        Type = "oneshot";
-        ExecStart = toString (
-          pkgs.writeShellScript "gpg-card-learn" ''
-            missing=0
-            for key in ${lib.escapeShellArgs signingKeys}; do
-              ${gpg} --list-secret-keys "$key" >/dev/null 2>&1 || missing=1
-            done
-            [ "$missing" = 1 ] || exit 0
+    systemd.user.services.gpg-card-learn =
+      lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && signingKeys != [ ])
+        {
+          # 目标会等它想要的 oneshot 服务结束才算到达；排在桌面会话之后，避免没插卡时等满 10 秒才启动输入法等自启动项。
+          Unit = {
+            Description = "Record private keys stored on OpenPGP cards";
+            After = [ "graphical-session.target" ];
+          };
+          Service = {
+            Type = "oneshot";
+            ExecStart = toString (
+              pkgs.writeShellScript "gpg-card-learn" ''
+                missing=0
+                for key in ${lib.escapeShellArgs signingKeys}; do
+                  ${gpg} --list-secret-keys "$key" >/dev/null 2>&1 || missing=1
+                done
+                [ "$missing" = 1 ] || exit 0
 
-            # pcscd 识别刚插入的卡需要一两秒。
-            for _ in 1 2 3 4 5; do
-              ${gpg} --card-status >/dev/null 2>&1 && break
-              sleep 2
-            done
-            ${config.programs.gpg.package}/bin/gpgconf --kill scdaemon
-          ''
-        );
-      };
-      Install.WantedBy = [ "graphical-session.target" ];
-    };
+                # pcscd 识别刚插入的卡需要一两秒。
+                for _ in 1 2 3 4 5; do
+                  ${gpg} --card-status >/dev/null 2>&1 && break
+                  sleep 2
+                done
+                ${config.programs.gpg.package}/bin/gpgconf --kill scdaemon
+              ''
+            );
+          };
+          Install.WantedBy = [ "graphical-session.target" ];
+        };
   };
 }

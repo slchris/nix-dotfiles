@@ -16,7 +16,6 @@
   config,
   lib,
   pkgs,
-  unstablePkgs,
   ...
 }:
 let
@@ -51,7 +50,7 @@ let
     export CLAUDE_CODE_AUTO_COMPACT_WINDOW="786432"
     export CLAUDE_CODE_AUTO_MODE_SERVER="0"
 
-    exec ${unstablePkgs.claude-code}/bin/claude "$@"
+    exec ${pkgs.claude-code}/bin/claude "$@"
   '';
 in
 {

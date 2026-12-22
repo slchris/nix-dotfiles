@@ -44,28 +44,30 @@ in
     };
 
     # 克隆只需要 git 凭据，解密条目时才需要插入 OpenPGP 卡。网络还没就绪时失败，30 秒后重试。
-    systemd.user.services.pass-store-clone = lib.mkIf (pkgs.stdenv.isLinux && cfg.cloneFrom != null) {
-      Unit = {
-        Description = "Clone the password store";
-        ConditionPathExists = "!${dir}/.git";
-      };
-      Service = {
-        Type = "oneshot";
-        Restart = "on-failure";
-        RestartSec = 30;
-        ExecStart = toString (
-          pkgs.writeShellScript "pass-store-clone" ''
-            set -eu
-            ${git} clone --origin ${cfg.cloneFrom} ${lib.escapeShellArg cfg.remotes.${cfg.cloneFrom}} ${dir}
-            ${lib.concatStrings (
-              lib.mapAttrsToList (name: url: ''
-                ${git} -C ${dir} remote add ${name} ${lib.escapeShellArg url}
-              '') others
-            )}
-          ''
-        );
-      };
-      Install.WantedBy = [ "default.target" ];
-    };
+    systemd.user.services.pass-store-clone =
+      lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && cfg.cloneFrom != null)
+        {
+          Unit = {
+            Description = "Clone the password store";
+            ConditionPathExists = "!${dir}/.git";
+          };
+          Service = {
+            Type = "oneshot";
+            Restart = "on-failure";
+            RestartSec = 30;
+            ExecStart = toString (
+              pkgs.writeShellScript "pass-store-clone" ''
+                set -eu
+                ${git} clone --origin ${cfg.cloneFrom} ${lib.escapeShellArg cfg.remotes.${cfg.cloneFrom}} ${dir}
+                ${lib.concatStrings (
+                  lib.mapAttrsToList (name: url: ''
+                    ${git} -C ${dir} remote add ${name} ${lib.escapeShellArg url}
+                  '') others
+                )}
+              ''
+            );
+          };
+          Install.WantedBy = [ "default.target" ];
+        };
   };
 }

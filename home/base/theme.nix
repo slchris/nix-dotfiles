@@ -2,6 +2,7 @@
   catppuccin = {
     # 所有支持 Catppuccin 的程序默认启用配色。
     enable = true;
+    autoEnable = true;
     flavor = "mocha";
     accent = "lavender";
 
@@ -11,8 +12,6 @@
     starship.enable = false; # home/linux/gui/terminal.nix
     fzf.enable = false; # home/linux/gui/terminal.nix
 
-    # nixpkgs 已把 gemini-cli 改名为 antigravity-cli，catppuccin 的 v26.05 版本仍引用旧选项名，求值会报改名警告。
-    gemini-cli.enable = false;
     # catppuccin 的 hyprland 模块只给 lua 配置格式（写一段 Lua inline 主题），
     # 我们的 Hyprland 用 hyprlang，配色直接写 #RRGGBB。
     hyprland.enable = false;

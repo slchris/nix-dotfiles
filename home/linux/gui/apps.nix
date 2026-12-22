@@ -62,7 +62,11 @@ in
       xdg.configFile."btop/btop.conf".force = true;
       xdg.configFile."mimeapps.list".force = true;
       xdg.dataFile."applications/mimeapps.list".force = true;
-      programs.fzf.enable = true;
+      programs.fzf = {
+        enable = true;
+        # Ctrl-R 归 atuin（见 home/base/packages.nix）。
+        historyWidget.command = "";
+      };
       programs.zathura.enable = true;
 
       # 剪贴板历史：i3 下用 copyq，Hyprland 下用 cliphist（在 hyprland.nix 里启用）。

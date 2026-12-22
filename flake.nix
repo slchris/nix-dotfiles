@@ -2,20 +2,18 @@
   description = "slchris 的 dotfiles：home-manager 用户配置，分通用层、Linux 桌面层与主机特化";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    # 更新很快的 AI 编程工具从 unstable 取。
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # opencode 1.18.30 每次发消息都崩在 SystemPrompt.environment（undefined is not an object
     # evaluating 'a.name'），上游多人报告、尚未修复，1.18.31 的更新说明里也没有这条。
     # 先钉在打 1.18.21 的这个 nixpkgs 提交，实测正常。上游修好后删掉这个输入。
     nixpkgs-opencode.url = "github:NixOS/nixpkgs/c03747f0c729d362b050bb3dae36d349e5c68184";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # 配色统一用 Catppuccin，版本与 nixpkgs 对齐。
     catppuccin = {
-      url = "github:catppuccin/nix/v26.05";
+      url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # 解密私有仓库 nix-secrets 里的配置。不跟随 nixpkgs，sops-install-secrets 才能从 cache.thalheim.io 下载。
@@ -53,7 +51,6 @@
     {
       self,
       nixpkgs,
-      nixpkgs-unstable,
       nixpkgs-opencode,
       home-manager,
       catppuccin,
@@ -117,10 +114,6 @@
                 ponytail = agents-skills-ponytail;
                 mattpocock = agents-skills-mattpocock;
                 everystate = agents-skills-everystate;
-              };
-              _module.args.unstablePkgs = import nixpkgs-unstable {
-                system = hosts.${name};
-                config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) unfreePackages;
               };
             }
             ./hosts/${name}.nix
