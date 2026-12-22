@@ -136,7 +136,12 @@ in
           semgrep
           shellcheck
           sqlc
-          stripe-cli
+          # nixos-unstable 的 stripe-cli 与 terragrunt 都额外打出了内部 bin/cmd，只链主程序与补全。
+          (runCommand "stripe-cli" { pname = "stripe-cli"; } ''
+            mkdir -p $out/bin
+            ln -s ${stripe-cli}/bin/stripe $out/bin/stripe
+            ln -s ${stripe-cli}/share $out/share
+          '')
           uv
           wrk
           xorriso
@@ -157,7 +162,10 @@ in
           pulumi-bin
           s3cmd
           supabase-cli
-          terragrunt
+          (runCommand "terragrunt" { pname = "terragrunt"; } ''
+            mkdir -p $out/bin
+            ln -s ${terragrunt}/bin/terragrunt $out/bin/terragrunt
+          '')
           tfsec
         ]
       );
